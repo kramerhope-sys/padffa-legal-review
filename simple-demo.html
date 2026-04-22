@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PADFFA Compliance Review - Full Context Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #1976d2;
+            font-size: 2rem;
+        }
+
+        .alert {
+            background: #e3f2fd;
+            border: 1px solid #2196f3;
+            border-radius: 4px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .accounts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .account-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            overflow: hidden;
+        }
+
+        .account-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .account-header {
+            display: flex;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .flag-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin-right: 16px;
+        }
+
+        .flag-red { background: #f44336; }
+        .flag-yellow { background: #ff9800; }
+        .flag-black { background: #212121; }
+
+        .account-content {
+            padding: 20px;
+        }
+
+        .account-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .account-id {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-right: 8px;
+            margin-bottom: 8px;
+        }
+
+        .chip-red { background: #ffebee; color: #c62828; }
+        .chip-yellow { background: #fff3e0; color: #ef6c00; }
+        .chip-black { background: #f5f5f5; color: #424242; }
+        .chip-outline { background: white; border: 1px solid #ddd; color: #666; }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.2s;
+        }
+
+        .btn-primary { background: #1976d2; color: white; }
+        .btn-primary:hover { background: #1565c0; }
+
+        .btn-secondary { background: #f5f5f5; color: #333; border: 1px solid #ddd; }
+        .btn-secondary:hover { background: #eeeeee; }
+
+        .btn-success { background: #4caf50; color: white; }
+        .btn-success:hover { background: #45a049; }
+
+        .btn-warning { background: #ff9800; color: white; }
+        .btn-warning:hover { background: #f57c00; }
+
+        .btn:disabled { background: #cccccc; cursor: not-allowed; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1976d2;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden { display: none; }
+
+        .alert-success {
+            background: #e8f5e8;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            border-color: #f44336;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PADFFA Compliance Review (Simple Demo)</h1>
+            <button class="btn btn-secondary" onclick="loadAccounts()">
+                <span id="refreshIcon">↻</span> Refresh
+            </button>
+        </div>
+
+        <div class="alert alert-info">
+            <strong>Demo Mode:</strong> This demo shows the complete PADFFA compliance review interface with full context from Snowflake screening results, including risk factors, reasoning, sources, and related entities. In production, this data comes from <code>PRD_SALES.DATA_ACTIVATION.PADFAA_SCREENING_RESULTS</code>.
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading flagged accounts...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <p style="margin-bottom: 20px; color: #666;">
+                Review net new accounts flagged for PADFFA compliance risks.
+                <span id="accountCount">0</span> accounts require review.
+            </p>
+
+            <div id="accountsGrid" class="accounts-grid">
+                <!-- Accounts will be loaded here -->
+            </div>
+
+            <div id="emptyState" class="hidden" style="text-align: center; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                <h3 style="color: #666; margin-bottom: 10px;">No new accounts require review</h3>
+                <p style="color: #999;">All flagged accounts have been reviewed by the legal team.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Review Account</h2>
+            </div>
+            <div class="modal-body">
+                <div id="accountDetails">
+                    <!-- Account details will be loaded here -->
+                </div>
+
+                <div id="actionSelection">
+                    <h3>Review Action</h3>
+                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                        <button class="btn btn-success" onclick="selectAction('confirm')">
+                            ✓ Confirm Flag
+                        </button>
+                        <button class="btn btn-warning" onclick="selectAction('override')">
+                            ✏️ Override Flag
+                        </button>
+                    </div>
+                </div>
+
+                <div id="confirmForm" class="hidden">
+                    <div class="alert alert-info">
+                        You are confirming the current <span id="currentFlag"></span> flag for this account.
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Review Notes</label>
+                        <textarea id="confirmNotes" class="form-textarea" placeholder="Add any notes about this confirmation..."></textarea>
+                    </div>
+                </div>
+
+                <div id="overrideForm" class="hidden">
+                    <div class="alert alert-error">
+                        You are overriding the current flag. This will change the compliance status.
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">New Flag</label>
+                            <select id="newFlag" class="form-select">
+                                <option value="Green">Green (Clear)</option>
+                                <option value="Yellow">Yellow</option>
+                                <option value="Red">Red</option>
+                                <option value="Black">Black</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Override Reason <span style="color: red;">*</span></label>
+                            <input type="text" id="overrideReason" class="form-input" placeholder="Reason for override..." />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Review Notes</label>
+                        <textarea id="overrideNotes" class="form-textarea" placeholder="Additional notes about this override..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button id="submitBtn" class="btn btn-primary" onclick="submitReview()" style="display: none;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div id="notification" class="alert hidden" style="position: fixed; top: 20px; right: 20px; z-index: 1001; min-width: 300px;">
+        <span id="notificationMessage"></span>
+    </div>
+
+    <script>
+        let accounts = [];
+        let reviews = [];
+        let selectedAccount = null;
+        let selectedAction = null;
+
+        // Sample data with comprehensive context
+        const sampleAccounts = [
+            {
+                ACCOUNT_ID: '001ABC123',
+                ACCOUNT_NAME: 'TechCorp Solutions',
+                PADFAA_FLAG: 'Red',
+                FLAG_EFFECTIVE_DATE: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                // Additional context fields from Snowflake screening results
+                INDUSTRY: 'Technology',
+                COUNTRY: 'United States',
+                RISK_SCORE: 8.7,
+                RISK_FACTORS: ['High-risk jurisdiction exposure', 'Complex ownership structure', 'Recent regulatory scrutiny'],
+                SCREENING_SOURCES: ['OFAC SDN List', 'EU Sanctions', 'Internal Watchlist'],
+                SCREENING_DATE: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                FLAG_EXPIRATION_DATE: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                REASONING: 'Account flagged due to multiple risk factors including exposure to high-risk jurisdictions and complex corporate structure. Recent regulatory actions in similar sectors warrant enhanced due diligence.',
+                RELATED_ENTITIES: ['Subsidiary Corp A', 'Parent Holding LLC'],
+                COMPLIANCE_OFFICER: 'Sarah Johnson',
+                LAST_REVIEW_DATE: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                DATA_SOURCES: ['Salesforce CRM', 'External Vendor Data', 'Public Records']
+            },
+            {
+                ACCOUNT_ID: '001DEF456',
+                ACCOUNT_NAME: 'Global Industries Ltd',
+                PADFAA_FLAG: 'Yellow',
+                FLAG_EFFECTIVE_DATE: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                INDUSTRY: 'Manufacturing',
+                COUNTRY: 'Germany',
+                RISK_SCORE: 6.2,
+                RISK_FACTORS: ['Moderate regulatory exposure', 'International operations'],
+                SCREENING_SOURCES: ['Internal Risk Assessment', 'Industry Reports'],
+                SCREENING_DATE: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                FLAG_EXPIRATION_DATE: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                REASONING: 'Elevated risk due to international operations in multiple jurisdictions. No immediate red flags but requires ongoing monitoring.',
+                RELATED_ENTITIES: ['European Branch Office'],
+                COMPLIANCE_OFFICER: 'Michael Chen',
+                LAST_REVIEW_DATE: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                DATA_SOURCES: ['Salesforce CRM', 'Company Website', 'Trade Publications']
+            },
+            {
+                ACCOUNT_ID: '001GHI789',
+                ACCOUNT_NAME: 'DataFlow Systems',
+                PADFAA_FLAG: 'Black',
+                FLAG_EFFECTIVE_DATE: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                INDUSTRY: 'Information Technology',
+                COUNTRY: 'Russia',
+                RISK_SCORE: 9.8,
+                RISK_FACTORS: ['High-risk jurisdiction', 'Sanctions exposure', 'State-owned enterprise connections'],
+                SCREENING_SOURCES: ['OFAC SDN List', 'EU Sanctions', 'UN Sanctions', 'Internal Intelligence'],
+                SCREENING_DATE: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                FLAG_EXPIRATION_DATE: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                REASONING: 'Critical risk level due to direct sanctions exposure and operations in restricted jurisdictions. Immediate legal review required before any business activities.',
+                RELATED_ENTITIES: ['State Technology Agency', 'Defense Contractor Subsidiary'],
+                COMPLIANCE_OFFICER: 'Dr. Elena Petrov',
+                LAST_REVIEW_DATE: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                DATA_SOURCES: ['OFAC Database', 'EU Sanctions List', 'Intelligence Reports', 'Corporate Registry']
+            },
+            {
+                ACCOUNT_ID: '001JKL012',
+                ACCOUNT_NAME: 'InnovateNow Inc',
+                PADFAA_FLAG: 'Red',
+                FLAG_EFFECTIVE_DATE: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                INDUSTRY: 'Biotechnology',
+                COUNTRY: 'China',
+                RISK_SCORE: 8.4,
+                RISK_FACTORS: ['Export control concerns', 'IP protection issues', 'Foreign investment restrictions'],
+                SCREENING_SOURCES: ['BIS Denied Persons List', 'Entity List', 'Internal Compliance Database'],
+                SCREENING_DATE: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                FLAG_EXPIRATION_DATE: new Date(Date.now() + 60 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                REASONING: 'High risk due to biotechnology sector exposure to export controls and intellectual property concerns. Enhanced due diligence required for technology transfers.',
+                RELATED_ENTITIES: ['Research Institute Partnership', 'Manufacturing Facility JV'],
+                COMPLIANCE_OFFICER: 'Dr. Wei Zhang',
+                LAST_REVIEW_DATE: new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                DATA_SOURCES: ['BIS Lists', 'Salesforce CRM', 'Patent Database', 'Industry Intelligence']
+            }
+        ];
+
+        function loadAccounts() {
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('content').classList.add('hidden');
+
+            // Simulate API delay
+            setTimeout(() => {
+                accounts = [...sampleAccounts];
+                renderAccounts();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').classList.remove('hidden');
+            }, 1000);
+        }
+
+        function renderAccounts() {
+            const netNewAccounts = getNetNewAccounts();
+            document.getElementById('accountCount').textContent = netNewAccounts.length;
+
+            const grid = document.getElementById('accountsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (netNewAccounts.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = netNewAccounts.map(account => `
+                <div class="account-card" onclick="openReviewModal('${account.ACCOUNT_ID}')">
+                    <div class="account-header">
+                        <div class="flag-icon flag-${account.PADFAA_FLAG.toLowerCase()}">
+                            ${account.PADFAA_FLAG[0]}
+                        </div>
+                        <div>
+                            <div class="account-name">${account.ACCOUNT_NAME}</div>
+                            <div class="account-id">ID: ${account.ACCOUNT_ID}</div>
+                        </div>
+                    </div>
+                    <div class="account-content">
+                        <div class="chip chip-${account.PADFAA_FLAG.toLowerCase()}">${account.PADFAA_FLAG}</div>
+                        <div class="chip chip-outline">Risk: ${account.RISK_SCORE || 'N/A'}</div>
+                        <div class="chip chip-outline">${account.INDUSTRY || 'Unknown'}</div>
+                        <div class="chip chip-outline">${account.COUNTRY || 'Unknown'}</div>
+                        <p style="margin-top: 12px; color: #666; font-size: 0.9rem;">
+                            <strong>Risk Factors:</strong> ${account.RISK_FACTORS ? account.RISK_FACTORS.slice(0, 2).join(', ') + (account.RISK_FACTORS.length > 2 ? '...' : '') : 'None specified'}
+                        </p>
+                        <p style="margin-top: 8px; color: #666; font-size: 0.9rem;">
+                            Flagged on ${new Date(account.FLAG_EFFECTIVE_DATE).toLocaleDateString()}
+                            ${account.FLAG_EXPIRATION_DATE ? ` • Expires ${new Date(account.FLAG_EXPIRATION_DATE).toLocaleDateString()}` : ''}
+                        </p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getNetNewAccounts() {
+            const reviewedIds = new Set(reviews.map(r => r.account_id));
+            return accounts.filter(account => !reviewedIds.has(account.ACCOUNT_ID));
+        }
+
+        function openReviewModal(accountId) {
+            selectedAccount = accounts.find(a => a.ACCOUNT_ID === accountId);
+            if (!selectedAccount) return;
+
+            document.getElementById('modalTitle').textContent = `Review Account: ${selectedAccount.ACCOUNT_NAME}`;
+            document.getElementById('accountDetails').innerHTML = `
+                <h3>Account Details</h3>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Account ID</label>
+                        <input type="text" class="form-input" value="${selectedAccount.ACCOUNT_ID}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Account Name</label>
+                        <input type="text" class="form-input" value="${selectedAccount.ACCOUNT_NAME}" readonly />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Industry</label>
+                        <input type="text" class="form-input" value="${selectedAccount.INDUSTRY || 'N/A'}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Country</label>
+                        <input type="text" class="form-input" value="${selectedAccount.COUNTRY || 'N/A'}" readonly />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Current Flag</label>
+                        <input type="text" class="form-input" value="${selectedAccount.PADFAA_FLAG}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Risk Score</label>
+                        <input type="text" class="form-input" value="${selectedAccount.RISK_SCORE || 'N/A'}" readonly />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Flag Effective Date</label>
+                        <input type="text" class="form-input" value="${new Date(selectedAccount.FLAG_EFFECTIVE_DATE).toLocaleDateString()}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Flag Expiration</label>
+                        <input type="text" class="form-input" value="${selectedAccount.FLAG_EXPIRATION_DATE ? new Date(selectedAccount.FLAG_EXPIRATION_DATE).toLocaleDateString() : 'N/A'}" readonly />
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 20px;">Risk Assessment Details</h3>
+                <div class="form-group">
+                    <label class="form-label">Risk Factors</label>
+                    <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; margin-top: 4px;">
+                        ${selectedAccount.RISK_FACTORS ? selectedAccount.RISK_FACTORS.map(factor => `<div style="margin-bottom: 4px;">• ${factor}</div>`).join('') : 'No risk factors specified'}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Screening Sources</label>
+                    <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; margin-top: 4px;">
+                        ${selectedAccount.SCREENING_SOURCES ? selectedAccount.SCREENING_SOURCES.map(source => `<div style="margin-bottom: 4px;">• ${source}</div>`).join('') : 'No sources specified'}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Compliance Reasoning</label>
+                    <div style="padding: 12px; background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 4px; margin-top: 4px; line-height: 1.5;">
+                        ${selectedAccount.REASONING || 'No reasoning provided'}
+                    </div>
+                </div>
+
+                ${selectedAccount.RELATED_ENTITIES ? `
+                <div class="form-group">
+                    <label class="form-label">Related Entities</label>
+                    <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; margin-top: 4px;">
+                        ${selectedAccount.RELATED_ENTITIES.map(entity => `<div style="margin-bottom: 4px;">• ${entity}</div>`).join('')}
+                    </div>
+                </div>
+                ` : ''}
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Compliance Officer</label>
+                        <input type="text" class="form-input" value="${selectedAccount.COMPLIANCE_OFFICER || 'N/A'}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Last Review Date</label>
+                        <input type="text" class="form-input" value="${selectedAccount.LAST_REVIEW_DATE ? new Date(selectedAccount.LAST_REVIEW_DATE).toLocaleDateString() : 'Never reviewed'}" readonly />
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Screening Date</label>
+                        <input type="text" class="form-input" value="${selectedAccount.SCREENING_DATE ? new Date(selectedAccount.SCREENING_DATE).toLocaleDateString() : 'N/A'}" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Data Sources</label>
+                        <div style="padding: 8px; background: #f5f5f5; border-radius: 4px; margin-top: 4px;">
+                            ${selectedAccount.DATA_SOURCES ? selectedAccount.DATA_SOURCES.map(source => `<span class="chip chip-outline" style="margin-right: 4px; margin-bottom: 4px;">${source}</span>`).join('') : 'No data sources specified'}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            resetModalState();
+            document.getElementById('reviewModal').style.display = 'block';
+        }
+
+        function selectAction(action) {
+            selectedAction = action;
+            document.getElementById('actionSelection').classList.add('hidden');
+            document.getElementById('submitBtn').style.display = 'inline-block';
+
+            if (action === 'confirm') {
+                document.getElementById('currentFlag').textContent = selectedAccount.PADFAA_FLAG;
+                document.getElementById('confirmForm').classList.remove('hidden');
+            } else if (action === 'override') {
+                document.getElementById('overrideForm').classList.remove('hidden');
+            }
+        }
+
+        function submitReview() {
+            if (!selectedAction) return;
+
+            let isValid = true;
+            let notes = '';
+            let overrideData = null;
+
+            if (selectedAction === 'confirm') {
+                notes = document.getElementById('confirmNotes').value;
+            } else if (selectedAction === 'override') {
+                const reason = document.getElementById('overrideReason').value.trim();
+                if (!reason) {
+                    showNotification('Override reason is required', 'error');
+                    return;
+                }
+                notes = document.getElementById('overrideNotes').value;
+                overrideData = {
+                    flag: document.getElementById('newFlag').value,
+                    reason: reason
+                };
+            }
+
+            // Simulate API call
+            setTimeout(() => {
+                const review = {
+                    id: Date.now().toString(),
+                    account_id: selectedAccount.ACCOUNT_ID,
+                    review_status: selectedAction,
+                    reviewed_by: 'Legal Team',
+                    reviewed_at: new Date().toISOString(),
+                    notes: notes,
+                    ...overrideData
+                };
+
+                reviews.push(review);
+                showNotification(`Account ${selectedAction === 'confirm' ? 'confirmed' : 'overridden'} successfully`, 'success');
+                closeModal();
+                renderAccounts();
+            }, 500);
+        }
+
+        function closeModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+            selectedAccount = null;
+            selectedAction = null;
+            resetModalState();
+        }
+
+        function resetModalState() {
+            document.getElementById('actionSelection').classList.remove('hidden');
+            document.getElementById('confirmForm').classList.add('hidden');
+            document.getElementById('overrideForm').classList.add('hidden');
+            document.getElementById('submitBtn').style.display = 'none';
+
+            // Clear form fields
+            document.getElementById('confirmNotes').value = '';
+            document.getElementById('overrideReason').value = '';
+            document.getElementById('overrideNotes').value = '';
+            document.getElementById('newFlag').value = 'Green';
+        }
+
+        function showNotification(message, type) {
+            const notification = document.getElementById('notification');
+            const messageEl = document.getElementById('notificationMessage');
+
+            notification.className = `alert alert-${type}`;
+            messageEl.textContent = message;
+            notification.classList.remove('hidden');
+
+            setTimeout(() => {
+                notification.classList.add('hidden');
+            }, 4000);
+        }
+
+        // Initialize
+        loadAccounts();
+
+        // Close modal when clicking outside
+        document.getElementById('reviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">/Users/kramer.hope/Desktop/padffa-legal-review/simple-demo.html

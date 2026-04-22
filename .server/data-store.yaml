@@ -1,0 +1,216 @@
+queries:
+  # Category queries
+  - name: get_category_data
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'name' as name,
+        payload->>'color' as color
+      FROM global_data
+      WHERE type = 'category'
+      ORDER BY payload->>'name' ASC
+
+  - name: insert_category_data
+    type: statement
+    sql: |
+      INSERT INTO global_data (id, type, payload, created_by, modified_by)
+      VALUES (:id, 'category', jsonb_build_object('name', :name, 'color', :color), :chatUserId, :chatUserId)
+      RETURNING id, payload->>'name' as name, payload->>'color' as color
+
+  - name: update_category_data
+    type: statement
+    sql: |
+      UPDATE global_data
+      SET payload = jsonb_build_object('name', :name, 'color', :color),
+          modified_by = :chatUserId,
+          modified_at = NOW()
+      WHERE type = 'category' AND id = :id
+      RETURNING id, payload->>'name' as name, payload->>'color' as color
+
+  - name: delete_category_data
+    type: statement
+    sql: |
+      DELETE FROM global_data
+      WHERE type = 'category' AND id = :id
+
+  # Todo queries
+  - name: get_all_todos
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+      ORDER BY (payload->>'completed')::boolean ASC, payload->>'dueDate' ASC
+
+  - name: get_active_todos
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = false
+      ORDER BY payload->>'dueDate' ASC
+
+  - name: get_completed_todos
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = true
+      ORDER BY payload->>'dueDate' ASC
+
+  - name: get_todos_by_priority
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+        AND payload->>'priority' = :priority
+      ORDER BY (payload->>'completed')::boolean ASC, payload->>'dueDate' ASC
+
+  - name: get_active_todos_by_priority
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = false
+        AND payload->>'priority' = :priority
+      ORDER BY payload->>'dueDate' ASC
+
+  - name: get_completed_todos_by_priority
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = true
+        AND payload->>'priority' = :priority
+      ORDER BY payload->>'dueDate' ASC
+
+  # Analytics queries
+  - name: count_total_todos
+    type: query
+    sql: |
+      SELECT COUNT(*) as count
+      FROM user_data
+      WHERE type = 'todo'
+
+  - name: count_completed_todos
+    type: query
+    sql: |
+      SELECT COUNT(*) as count
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = true
+
+  - name: count_incomplete_todos
+    type: query
+    sql: |
+      SELECT COUNT(*) as count
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = false
+
+  - name: count_overdue_todos
+    type: query
+    sql: |
+      SELECT COUNT(*) as count
+      FROM user_data
+      WHERE type = 'todo'
+        AND (payload->>'completed')::boolean = false
+        AND (payload->>'dueDate')::timestamp < :now::timestamp
+
+  - name: get_priority_distribution
+    type: query
+    sql: |
+      SELECT 
+        payload->>'priority' as priority,
+        (payload->>'completed')::boolean as completed,
+        COUNT(*) as count
+      FROM user_data
+      WHERE type = 'todo'
+      GROUP BY payload->>'priority', (payload->>'completed')::boolean
+      ORDER BY payload->>'priority' ASC
+
+  - name: get_recent_todos
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'
+      ORDER BY (payload->>'createdAt')::timestamp DESC
+      LIMIT 5
+
+  - name: get_all_todos_for_category_stats
+    type: query
+    sql: |
+      SELECT 
+        id,
+        payload->>'title' as title,
+        payload->>'description' as description,
+        (payload->>'completed')::boolean as completed,
+        payload->>'priority' as priority,
+        payload->>'dueDate' as "dueDate",
+        payload->>'createdAt' as "createdAt",
+        (payload->'categories')::jsonb as categories
+      FROM user_data
+      WHERE type = 'todo'

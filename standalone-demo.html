@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PADFFA Compliance Review - Standalone Demo</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@mui/material@latest/umd/material-ui.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700&display=swap"
+    />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/icon?family=Material+Icons"
+    />
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Roboto', sans-serif;
+        }
+        #root {
+            min-height: 100vh;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const {
+            Box,
+            Typography,
+            Paper,
+            Grid,
+            Card,
+            CardContent,
+            CardActionArea,
+            Chip,
+            Button,
+            Dialog,
+            DialogTitle,
+            DialogContent,
+            DialogActions,
+            TextField,
+            FormControl,
+            InputLabel,
+            Select,
+            MenuItem,
+            Alert,
+            Snackbar,
+            CircularProgress,
+            Stack,
+            Divider,
+            ThemeProvider,
+            createTheme
+        } = MaterialUI;
+
+        const {
+            Flag,
+            CheckCircle,
+            Cancel,
+            Edit,
+            History,
+            Refresh
+        } = MaterialUI;
+
+        // Create a theme
+        const theme = createTheme();
+
+        const StandalonePadffaCompliance = () => {
+            const [accounts, setAccounts] = React.useState([]);
+            const [reviews, setReviews] = React.useState([]);
+            const [loading, setLoading] = React.useState(true);
+            const [reviewDialogOpen, setReviewDialogOpen] = React.useState(false);
+            const [selectedAccount, setSelectedAccount] = React.useState(null);
+            const [reviewAction, setReviewAction] = React.useState(null);
+            const [reviewNotes, setReviewNotes] = React.useState('');
+            const [overrideFlag, setOverrideFlag] = React.useState('Green');
+            const [overrideReason, setOverrideReason] = React.useState('');
+            const [snackbar, setSnackbar] = React.useState({
+                open: false,
+                message: '',
+                severity: 'success'
+            });
+
+            const loadFlaggedAccounts = async () => {
+                setLoading(true);
+                // Simulate API delay
+                await new Promise(resolve => setTimeout(resolve, 1000));
+
+                setAccounts([
+                    {
+                        ACCOUNT_ID: '001ABC123',
+                        ACCOUNT_NAME: 'TechCorp Solutions',
+                        PADFAA_FLAG: 'Red',
+                        FLAG_EFFECTIVE_DATE: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    },
+                    {
+                        ACCOUNT_ID: '001DEF456',
+                        ACCOUNT_NAME: 'Global Industries Ltd',
+                        PADFAA_FLAG: 'Yellow',
+                        FLAG_EFFECTIVE_DATE: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    },
+                    {
+                        ACCOUNT_ID: '001GHI789',
+                        ACCOUNT_NAME: 'DataFlow Systems',
+                        PADFAA_FLAG: 'Black',
+                        FLAG_EFFECTIVE_DATE: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    },
+                    {
+                        ACCOUNT_ID: '001JKL012',
+                        ACCOUNT_NAME: 'InnovateNow Inc',
+                        PADFAA_FLAG: 'Red',
+                        FLAG_EFFECTIVE_DATE: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+                    }
+                ]);
+                setLoading(false);
+            };
+
+            const getNetNewAccounts = () => {
+                const reviewedAccountIds = new Set(reviews.map(r => r.account_id));
+                return accounts.filter(account => !reviewedAccountIds.has(account.ACCOUNT_ID));
+            };
+
+            const getFlagColor = (flag) => {
+                switch (flag) {
+                    case 'Black': return 'error';
+                    case 'Red': return 'error';
+                    case 'Yellow': return 'warning';
+                    case 'Green': return 'success';
+                    default: return 'default';
+                }
+            };
+
+            const handleAccountClick = (account) => {
+                setSelectedAccount(account);
+                setReviewDialogOpen(true);
+            };
+
+            const handleReviewAction = (action) => {
+                setReviewAction(action);
+                if (action === 'override') {
+                    setOverrideFlag('Green');
+                    setOverrideReason('');
+                }
+            };
+
+            const handleSubmitReview = async () => {
+                if (!selectedAccount || !reviewAction) return;
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                const reviewData = {
+                    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+                    account_id: selectedAccount.ACCOUNT_ID,
+                    review_status: reviewAction,
+                    reviewed_by: 'Legal Team',
+                    reviewed_at: new Date().toISOString(),
+                    notes: reviewNotes,
+                    ...(reviewAction === 'override' && {
+                        override_flag: overrideFlag,
+                        override_reason: overrideReason
+                    })
+                };
+
+                setReviews(prev => [...prev, reviewData]);
+
+                setSnackbar({
+                    open: true,
+                    message: `Account ${reviewAction === 'confirm' ? 'confirmed' : 'overridden'} successfully`,
+                    severity: 'success'
+                });
+
+                setReviewDialogOpen(false);
+                setSelectedAccount(null);
+                setReviewAction(null);
+                setReviewNotes('');
+                setOverrideFlag('Green');
+                setOverrideReason('');
+            };
+
+            const handleCloseReviewDialog = () => {
+                setReviewDialogOpen(false);
+                setSelectedAccount(null);
+                setReviewAction(null);
+                setReviewNotes('');
+                setOverrideFlag('Green');
+                setOverrideReason('');
+            };
+
+            React.useEffect(() => {
+                loadFlaggedAccounts();
+            }, []);
+
+            const netNewAccounts = getNetNewAccounts();
+
+            if (loading) {
+                return (
+                    <Box display="flex" justifyContent="center" alignItems="center" minHeight="400px">
+                        <CircularProgress />
+                    </Box>
+                );
+            }
+
+            return (
+                <ThemeProvider theme={theme}>
+                    <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3 }}>
+                        <Box display="flex" justifyContent="space-between" alignItems="center" mb={3}>
+                            <Typography variant="h4" component="h1">
+                                PADFFA Compliance Review (Standalone Demo)
+                            </Typography>
+                            <Button
+                                variant="outlined"
+                                startIcon={<Refresh />}
+                                onClick={loadFlaggedAccounts}
+                            >
+                                Refresh
+                            </Button>
+                        </Box>
+
+                        <Alert severity="info" sx={{ mb: 3 }}>
+                            This is a standalone demo version. In production, this microapp connects to Snowflake and Salesforce.
+                        </Alert>
+
+                        <Typography variant="body1" color="text.secondary" mb={3}>
+                            Review net new accounts flagged for PADFFA compliance risks. {netNewAccounts.length} accounts require review.
+                        </Typography>
+
+                        <Grid container spacing={3}>
+                            {netNewAccounts.map((account) => (
+                                <Grid item xs={12} sm={6} md={4} key={account.ACCOUNT_ID}>
+                                    <Card
+                                        elevation={3}
+                                        sx={{
+                                            height: '100%',
+                                            transition: 'all 0.3s ease',
+                                            '&:hover': { transform: 'translateY(-4px)', boxShadow: 6 }
+                                        }}
+                                    >
+                                        <CardActionArea onClick={() => handleAccountClick(account)}>
+                                            <CardContent sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                                                <Box display="flex" alignItems="center" mb={2}>
+                                                    <Box sx={{
+                                                        width: 48,
+                                                        height: 48,
+                                                        borderRadius: '50%',
+                                                        backgroundColor: `${getFlagColor(account.PADFAA_FLAG)}.main`,
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        mr: 2
+                                                    }}>
+                                                        <Typography sx={{ color: 'white', fontWeight: 'bold' }}>
+                                                            {account.PADFAA_FLAG[0]}
+                                                        </Typography>
+                                                    </Box>
+                                                    <Box>
+                                                        <Typography variant="h6" fontWeight={600}>
+                                                            {account.ACCOUNT_NAME}
+                                                        </Typography>
+                                                        <Typography variant="body2" color="text.secondary">
+                                                            ID: {account.ACCOUNT_ID}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+                                                <Divider sx={{ mb: 2 }} />
+                                                <Stack direction="row" spacing={1} mb={2}>
+                                                    <Chip
+                                                        label={account.PADFAA_FLAG}
+                                                        color={getFlagColor(account.PADFAA_FLAG)}
+                                                        size="small"
+                                                    />
+                                                    <Chip
+                                                        label={new Date(account.FLAG_EFFECTIVE_DATE).toLocaleDateString()}
+                                                        size="small"
+                                                        variant="outlined"
+                                                    />
+                                                </Stack>
+                                                <Typography variant="body2" sx={{ flexGrow: 1, mb: 2 }}>
+                                                    Flagged on {new Date(account.FLAG_EFFECTIVE_DATE).toLocaleDateString()}
+                                                </Typography>
+                                            </CardContent>
+                                        </CardActionArea>
+                                    </Card>
+                                </Grid>
+                            ))}
+                        </Grid>
+
+                        {netNewAccounts.length === 0 && (
+                            <Paper sx={{ p: 4, textAlign: 'center', mt: 3 }}>
+                                <Typography variant="h6" color="text.secondary">
+                                    No new accounts require review
+                                </Typography>
+                                <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
+                                    All flagged accounts have been reviewed by the legal team.
+                                </Typography>
+                            </Paper>
+                        )}
+
+                        <Dialog
+                            open={reviewDialogOpen}
+                            onClose={handleCloseReviewDialog}
+                            maxWidth="md"
+                            fullWidth
+                        >
+                            <DialogTitle>
+                                Review Account: {selectedAccount?.ACCOUNT_NAME}
+                            </DialogTitle>
+                            <DialogContent>
+                                {selectedAccount && (
+                                    <Box>
+                                        <Typography variant="h6" gutterBottom>
+                                            Account Details
+                                        </Typography>
+                                        <Grid container spacing={2} sx={{ mb: 3 }}>
+                                            <Grid item xs={6}>
+                                                <TextField
+                                                    label="Account ID"
+                                                    value={selectedAccount.ACCOUNT_ID}
+                                                    fullWidth
+                                                    InputProps={{ readOnly: true }}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={6}>
+                                                <TextField
+                                                    label="Account Name"
+                                                    value={selectedAccount.ACCOUNT_NAME}
+                                                    fullWidth
+                                                    InputProps={{ readOnly: true }}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={6}>
+                                                <TextField
+                                                    label="Current Flag"
+                                                    value={selectedAccount.PADFAA_FLAG}
+                                                    fullWidth
+                                                    InputProps={{ readOnly: true }}
+                                                />
+                                            </Grid>
+                                            <Grid item xs={6}>
+                                                <TextField
+                                                    label="Flag Effective Date"
+                                                    value={new Date(selectedAccount.FLAG_EFFECTIVE_DATE).toLocaleDateString()}
+                                                    fullWidth
+                                                    InputProps={{ readOnly: true }}
+                                                />
+                                            </Grid>
+                                        </Grid>
+
+                                        {!reviewAction && (
+                                            <Box>
+                                                <Typography variant="h6" gutterBottom>
+                                                    Review Action
+                                                </Typography>
+                                                <Stack direction="row" spacing={2}>
+                                                    <Button
+                                                        variant="contained"
+                                                        color="success"
+                                                        onClick={() => handleReviewAction('confirm')}
+                                                    >
+                                                        Confirm Flag
+                                                    </Button>
+                                                    <Button
+                                                        variant="outlined"
+                                                        color="warning"
+                                                        onClick={() => handleReviewAction('override')}
+                                                    >
+                                                        Override Flag
+                                                    </Button>
+                                                </Stack>
+                                            </Box>
+                                        )}
+
+                                        {reviewAction === 'confirm' && (
+                                            <Box>
+                                                <Alert severity="info" sx={{ mb: 2 }}>
+                                                    You are confirming the current {selectedAccount.PADFAA_FLAG} flag for this account.
+                                                </Alert>
+                                                <TextField
+                                                    label="Review Notes"
+                                                    multiline
+                                                    rows={3}
+                                                    fullWidth
+                                                    value={reviewNotes}
+                                                    onChange={(e) => setReviewNotes(e.target.value)}
+                                                    placeholder="Add any notes about this confirmation..."
+                                                />
+                                            </Box>
+                                        )}
+
+                                        {reviewAction === 'override' && (
+                                            <Box>
+                                                <Alert severity="warning" sx={{ mb: 2 }}>
+                                                    You are overriding the current flag. This will change the compliance status.
+                                                </Alert>
+                                                <Grid container spacing={2}>
+                                                    <Grid item xs={6}>
+                                                        <FormControl fullWidth>
+                                                            <InputLabel>New Flag</InputLabel>
+                                                            <Select
+                                                                value={overrideFlag}
+                                                                label="New Flag"
+                                                                onChange={(e) => setOverrideFlag(e.target.value)}
+                                                            >
+                                                                <MenuItem value="Green">Green (Clear)</MenuItem>
+                                                                <MenuItem value="Yellow">Yellow</MenuItem>
+                                                                <MenuItem value="Red">Red</MenuItem>
+                                                                <MenuItem value="Black">Black</MenuItem>
+                                                            </Select>
+                                                        </FormControl>
+                                                    </Grid>
+                                                    <Grid item xs={6}>
+                                                        <TextField
+                                                            label="Override Reason"
+                                                            fullWidth
+                                                            value={overrideReason}
+                                                            onChange={(e) => setOverrideReason(e.target.value)}
+                                                            placeholder="Reason for override..."
+                                                            required
+                                                        />
+                                                    </Grid>
+                                                    <Grid item xs={12}>
+                                                        <TextField
+                                                            label="Review Notes"
+                                                            multiline
+                                                            rows={3}
+                                                            fullWidth
+                                                            value={reviewNotes}
+                                                            onChange={(e) => setReviewNotes(e.target.value)}
+                                                            placeholder="Additional notes about this override..."
+                                                        />
+                                                    </Grid>
+                                                </Grid>
+                                            </Box>
+                                        )}
+                                    </Box>
+                                )}
+                            </DialogContent>
+                            <DialogActions>
+                                <Button onClick={handleCloseReviewDialog}>Cancel</Button>
+                                {reviewAction && (
+                                    <Button
+                                        onClick={handleSubmitReview}
+                                        variant="contained"
+                                        disabled={reviewAction === 'override' && !overrideReason.trim()}
+                                    >
+                                        {reviewAction === 'confirm' ? 'Confirm' : 'Override'}
+                                    </Button>
+                                )}
+                            </DialogActions>
+                        </Dialog>
+
+                        <Snackbar
+                            open={snackbar.open}
+                            autoHideDuration={6000}
+                            onClose={() => setSnackbar({ ...snackbar, open: false })}
+                        >
+                            <Alert
+                                onClose={() => setSnackbar({ ...snackbar, open: false })}
+                                severity={snackbar.severity}
+                                sx={{ width: '100%' }}
+                            >
+                                {snackbar.message}
+                            </Alert>
+                        </Snackbar>
+                    </Box>
+                </ThemeProvider>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<StandalonePadffaCompliance />);
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">/Users/kramer.hope/Desktop/padffa-legal-review/standalone-demo.html

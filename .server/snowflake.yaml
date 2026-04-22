@@ -1,0 +1,188 @@
+queries:
+  # Favorite Color queries
+  - name: get_favorite_colors
+    sql: |
+      SELECT
+        id,
+        name,
+        color
+      FROM favorite_color
+      ORDER BY name ASC
+
+  - name: insert_favorite_color
+    sql: |
+      INSERT INTO favorite_color (id, name, color)
+      VALUES (:id, :name, :color)
+    parameters:
+      - name: id
+        type: INTEGER
+      - name: name
+        type: VARCHAR
+      - name: color
+        type: VARCHAR
+
+  - name: update_favorite_color
+    sql: |
+      UPDATE favorite_color
+      SET name = :name,
+          color = :color
+      WHERE id = :id
+    parameters:
+      - name: id
+        type: INTEGER
+      - name: name
+        type: VARCHAR
+      - name: color
+        type: VARCHAR
+
+  - name: delete_favorite_color
+    sql: |
+      DELETE FROM favorite_color
+      WHERE id = :id
+    parameters:
+      - name: id
+        type: INTEGER
+
+  # PADFFA Compliance queries
+  - name: get_padffa_flagged_accounts
+    sql: |
+      SELECT *
+      FROM PRD_SALES.DATA_ACTIVATION.PADFAA_SCREENING_RESULTS
+      WHERE PADFAA_FLAG IN ('Black', 'Red', 'Yellow')
+      AND FLAG_EFFECTIVE_DATE >= DATEADD(day, -7, CURRENT_DATE())
+      AND FLAG_EFFECTIVE_DATE <= CURRENT_DATE()
+      ORDER BY FLAG_EFFECTIVE_DATE DESC
+
+  - name: get_padffa_reviews
+    sql: |
+      SELECT
+        id,
+        account_id,
+        review_status,
+        reviewed_by,
+        reviewed_at,
+        notes,
+        override_flag,
+        override_reason
+      FROM legal_padffa_reviews
+      ORDER BY reviewed_at DESC
+
+  - name: insert_padffa_review
+    sql: |
+      INSERT INTO legal_padffa_reviews (
+        id,
+        account_id,
+        review_status,
+        reviewed_by,
+        reviewed_at,
+        notes,
+        override_flag,
+        override_reason
+      ) VALUES (
+        :id,
+        :account_id,
+        :review_status,
+        :reviewed_by,
+        :reviewed_at,
+        :notes,
+        :override_flag,
+        :override_reason
+      )
+    parameters:
+      - name: id
+        type: VARCHAR
+      - name: account_id
+        type: VARCHAR
+      - name: review_status
+        type: VARCHAR
+      - name: reviewed_by
+        type: VARCHAR
+      - name: reviewed_at
+        type: VARCHAR
+      - name: notes
+        type: VARCHAR
+      - name: override_flag
+        type: VARCHAR
+      - name: override_reason
+        type: VARCHAR
+
+  # PADFFA Override queries - stores override decisions in separate table
+  # NEVER update the original PRD_SALES.DATA_ACTIVATION.PADFAA_SCREENING_RESULTS table
+  - name: get_padffa_overrides
+    sql: |
+      SELECT
+        id,
+        account_id,
+        original_flag,
+        override_flag,
+        override_reason,
+        reviewed_by,
+        reviewed_at,
+        notes,
+        salesforce_sync_status,
+        salesforce_sync_at,
+        salesforce_sync_error
+      FROM legal_padffa_overrides
+      ORDER BY reviewed_at DESC
+
+  - name: insert_padffa_override
+    sql: |
+      INSERT INTO legal_padffa_overrides (
+        id,
+        account_id,
+        original_flag,
+        override_flag,
+        override_reason,
+        reviewed_by,
+        reviewed_at,
+        notes,
+        salesforce_sync_status
+      ) VALUES (
+        :id,
+        :account_id,
+        :original_flag,
+        :override_flag,
+        :override_reason,
+        :reviewed_by,
+        :reviewed_at,
+        :notes,
+        :salesforce_sync_status
+      )
+    parameters:
+      - name: id
+        type: VARCHAR
+      - name: account_id
+        type: VARCHAR
+      - name: original_flag
+        type: VARCHAR
+      - name: override_flag
+        type: VARCHAR
+      - name: override_reason
+        type: VARCHAR
+      - name: reviewed_by
+        type: VARCHAR
+      - name: reviewed_at
+        type: VARCHAR
+      - name: notes
+        type: VARCHAR
+      - name: salesforce_sync_status
+        type: VARCHAR
+
+  - name: update_padffa_override_sync_status
+    sql: |
+      UPDATE legal_padffa_overrides
+      SET
+        salesforce_sync_status = :salesforce_sync_status,
+        salesforce_sync_at = :salesforce_sync_at,
+        salesforce_sync_error = :salesforce_sync_error,
+        updated_at = CURRENT_TIMESTAMP
+      WHERE id = :id
+    parameters:
+      - name: id
+        type: VARCHAR
+      - name: salesforce_sync_status
+        type: VARCHAR
+      - name: salesforce_sync_at
+        type: VARCHAR
+      - name: salesforce_sync_error
+        type: VARCHAR

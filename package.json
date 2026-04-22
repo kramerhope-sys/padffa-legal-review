@@ -1,0 +1,23 @@
+{
+  "name": "padffa-legal-review",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "micro-app dev",
+    "build": "micro-app build",
+    "preview": "vite preview",
+    "update-docs": "micro-app update-docs"
+  },
+  "dependencies": {
+    "@zoominfo-chat/micro-app-core": "^1.0.29",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-router-dom": "^7.12.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}
